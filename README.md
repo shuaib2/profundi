@@ -1,74 +1,107 @@
-<<<<<<< HEAD
-# profundi
-=======
-# Getting Started with Create React App
+# Profundi – Service Provider Booking Platform
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Profundi is a full-featured web application for connecting clients with verified service providers. It supports user and provider registration, profile management, bookings, admin controls, document uploads, and more. Built with React, Firebase, and PHP, Profundi is designed for the South African market but can be adapted for other regions.
 
-## Available Scripts
+---
 
-In the project directory, you can run:
+## Features
 
-### `npm start`
+- **User Registration & Login** (with security questions and password reset)
+- **Service Provider Registration** (with ID and profile image upload, profession, and location)
+- **Admin Dashboard** (verify providers, manage users, view stats, handle booking/cancellation requests)
+- **Provider Dashboard** (manage bookings, availability, services, reliability score, and profile)
+- **Booking System** (users can book providers, select services, schedule, and location)
+- **Document & Image Uploads** (handled via PHP backend, stored in `/uploads`)
+- **Notifications** (for booking status, cancellations, and admin actions)
+- **Search & Filter** (find providers by name, profession, or location)
+- **Ratings & Reviews** (users can review providers)
+- **Subscription Management** (users can subscribe for booking privileges)
+- **Responsive UI** (mobile-friendly, modern design)
+- **Security** (role-based access, document verification, account suspension)
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+---
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Tech Stack
 
-### `npm test`
+- **Frontend:** React, React Router, React Icons, CSS
+- **Backend:** Firebase Firestore (data), Firebase Auth (authentication), PHP (file uploads)
+- **Other:** Node.js, npm, Create React App
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+---
 
-### `npm run build`
+## Project Structure
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```
+projectconnect/
+├── public/                # Static files, images, upload endpoint
+├── src/
+│   ├── components/        # Reusable UI components
+│   ├── contexts/          # React context providers
+│   ├── data/              # Static data (professions, etc.)
+│   ├── hooks/             # Custom React hooks
+│   ├── models/            # Data models and Firestore logic
+│   ├── pages/             # Main app pages (Home, Booking, Admin, etc.)
+│   ├── utils/             # Utility functions (image, notification, etc.)
+│   ├── App.js             # Main app component
+│   └── firebase.js        # Firebase config
+├── upload.php             # PHP backend for file uploads
+├── package.json           # Project metadata and dependencies
+└── README.md              # Project documentation
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+---
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Setup & Installation
 
-### `npm run eject`
+1. **Clone the repository:**
+   ```powershell
+   git clone https://github.com/your-username/profundi.git
+   cd profundi
+   ```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+2. **Install dependencies:**
+   ```powershell
+   npm install
+   ```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+3. **Configure Firebase:**
+   - Copy `src/config.js.example` to `src/config.js` and fill in your Firebase project details.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+4. **Set up PHP backend:**
+   - Ensure `upload.php` is accessible via your web server (e.g., XAMPP).
+   - The `/uploads` directory must be writable.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+5. **Start the development server:**
+   ```powershell
+   npm start
+   ```
+   - Visit [http://localhost:3000](http://localhost:3000)
 
-## Learn More
+---
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## Usage
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+- **Users:** Register, search for providers, book services, manage bookings, and leave reviews.
+- **Providers:** Register, upload documents, manage profile, set availability, and handle bookings.
+- **Admins:** Verify providers, manage users, oversee bookings, and handle disputes.
 
-### Code Splitting
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+## Customization
 
-### Analyzing the Bundle Size
+- **Professions:** Edit `src/utils/professionsList.js` to add or remove professions.
+- **Styling:** Modify CSS files in `src/components/` and `src/pages/` for custom branding.
+- **Backend:** Update `upload.php` for custom file handling or storage.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+---
 
-### Making a Progressive Web App
+## License
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+This project is provided as-is for demonstration and customization. For commercial use, please consult the repository owner.
 
-### Advanced Configuration
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+## Credits
 
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
->>>>>>> 1822569 (Initialize project using Create React App)
+- Built with [React](https://reactjs.org/), [Firebase](https://firebase.google.com/), and [PHP](https://www.php.net/).
+- Icons by [React Icons](https://react-icons.github.io/react-icons/).
