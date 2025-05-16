@@ -64,12 +64,13 @@ function BookingConfirmationPage() {
   }
 
   const getProviderImageUrl = () => {
-    if (!provider || !provider.profileImageUrl) return '/images/default-avatar.png';
-    return getImageUrl(provider.profileImageUrl);
+    if (!provider || !provider.profileImagePath) return '/images/default-avatar.png';
+    return getImageUrl(provider.profileImagePath);
   };
 
   // Function to get the appropriate header content based on booking status
   const getStatusHeader = () => {
+    const providerDisplayName = provider.firstName || provider.fullName || 'Provider';
     switch(booking.status) {
       case 'confirmed':
         return (
@@ -77,7 +78,7 @@ function BookingConfirmationPage() {
             <FaCheckCircle className="confirmation-icon" />
             <h1>Booking Confirmed!</h1>
             <p className="confirmation-message">
-              Your booking with {provider.fullName} has been confirmed.
+              Your booking with {providerDisplayName} has been confirmed.
             </p>
           </>
         );
@@ -87,7 +88,7 @@ function BookingConfirmationPage() {
             <FaClock className="confirmation-icon pending" />
             <h1>Booking Pending Confirmation</h1>
             <p className="confirmation-message">
-              Your booking with {provider.fullName} is waiting for their confirmation.
+              Your booking with {providerDisplayName} is waiting for their confirmation.
             </p>
           </>
         );
@@ -97,7 +98,7 @@ function BookingConfirmationPage() {
             <FaTimesCircle className="confirmation-icon declined" />
             <h1>Booking Declined</h1>
             <p className="confirmation-message">
-              Your booking with {provider.fullName} has been declined.
+              Your booking with {providerDisplayName} has been declined.
               {booking.declineReason && <span className="decline-reason"> Reason: {booking.declineReason}</span>}
             </p>
           </>
@@ -108,7 +109,7 @@ function BookingConfirmationPage() {
             <FaCheckCircle className="confirmation-icon" />
             <h1>Booking Submitted</h1>
             <p className="confirmation-message">
-              Your booking with {provider.fullName} has been submitted.
+              Your booking with {providerDisplayName} has been submitted.
             </p>
           </>
         );
@@ -182,14 +183,14 @@ function BookingConfirmationPage() {
           <div className="provider-card">
             <img
               src={getProviderImageUrl()}
-              alt={provider.fullName}
+              alt={provider.firstName || provider.fullName || 'Provider'}
               className="provider-image"
               onError={(e) => {
                 e.target.src = '/images/default-avatar.png';
               }}
             />
             <div className="provider-info">
-              <h3>{provider.fullName}</h3>
+              <h3>{provider.firstName || provider.fullName || 'Provider'}</h3>
               <p className="provider-profession">{provider.profession}</p>
               <div className="provider-contact-details">
                 <p className="contact-instructions">
