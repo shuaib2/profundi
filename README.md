@@ -194,25 +194,48 @@ REACT_APP_GOOGLE_MAPS_API_KEY=your_maps_key_here
    ];
    ```
 
+4. **Create your first admin user:**
+   ```bash
+   npm run create-admin admin@yourdomain.com SecurePassword123
+   ```
+
 ---
 
 ## 👨‍💼 **Admin Management Guide**
 
 ### **Creating Admin Users**
 
-1. **Register a regular account** on your platform
-2. **Get the user's UID** from Firebase Auth console
-3. **Add to Firestore admins collection:**
-   ```javascript
-   // In Firebase console, add document to 'admins' collection
-   {
-     email: "admin@yourdomain.com",
-     isAdmin: true,
-     createdAt: "2024-01-01T00:00:00.000Z"
-   }
+Use the included admin creation script to easily set up admin accounts:
+
+1. **Install dependencies** (if not already done):
+   ```bash
+   npm install
    ```
-4. **Update Firestore security rules** with the admin UID
-5. **Access admin dashboard** at `/SecretOverlordCommandCenter`
+
+2. **Run the admin creation script:**
+   ```bash
+   npm run create-admin admin@yourdomain.com SecurePassword123
+   ```
+
+   Or directly:
+   ```bash
+   node scripts/createAdmin.js admin@yourdomain.com SecurePassword123
+   ```
+
+3. **Script will automatically:**
+   - Create the user account in Firebase Auth
+   - Add admin privileges to Firestore
+   - Set up the user profile with admin role
+   - Display the admin UID for security rules
+
+4. **Access admin dashboard** at `/SecretOverlordCommandCenter`
+
+### **Script Features:**
+- ✅ **Automatic setup** - No manual Firebase console work needed
+- ✅ **Error handling** - Handles existing users gracefully
+- ✅ **Validation** - Checks email format and password strength
+- ✅ **Security info** - Provides UID for security rules
+- ✅ **User-friendly** - Clear success/error messages
 
 ### **Admin Capabilities**
 
