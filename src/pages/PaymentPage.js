@@ -103,11 +103,8 @@ function PaymentPage() {
           'booking_confirmed'
         );
       } catch (notifyError) {
-        console.error('Failed to send notifications:', notifyError);
         // Continue with payment success even if notifications fail
       }
-
-      console.log('Payment processing completed successfully');
 
       setPaymentSuccess(true);
 

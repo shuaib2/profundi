@@ -117,12 +117,8 @@ export const NotificationProvider = ({ children }) => {
       // Update unread count
       setUnreadCount(prev => Math.max(0, prev - 1));
     } catch (err) {
-      console.error('Error marking notification as read:', err);
-
-      // If it's a permission error, log a more helpful message
+      // If it's a permission error, handle gracefully
       if (err.code === 'permission-denied') {
-        console.warn('Permission denied when updating notification. Please check Firestore security rules.');
-
         // Still update the UI state even if the database update failed
         setNotifications(prev =>
           prev.map(notification =>
@@ -163,12 +159,8 @@ export const NotificationProvider = ({ children }) => {
       // Update unread count
       setUnreadCount(0);
     } catch (err) {
-      console.error('Error marking all notifications as read:', err);
-
-      // If it's a permission error, log a more helpful message
+      // If it's a permission error, handle gracefully
       if (err.code === 'permission-denied') {
-        console.warn('Permission denied when updating notifications. Please check Firestore security rules.');
-
         // Still update the UI state even if the database update failed
         setNotifications(prev =>
           prev.map(notification => ({ ...notification, read: true }))
@@ -199,12 +191,8 @@ export const NotificationProvider = ({ children }) => {
         setUnreadCount(prev => Math.max(0, prev - 1));
       }
     } catch (err) {
-      console.error('Error deleting notification:', err);
-
-      // If it's a permission error, log a more helpful message
+      // If it's a permission error, handle gracefully
       if (err.code === 'permission-denied') {
-        console.warn('Permission denied when deleting notification. Please check Firestore security rules.');
-
         // Still update the UI state even if the database update failed
         setNotifications(prev => prev.filter(notification => notification.id !== notificationId));
 

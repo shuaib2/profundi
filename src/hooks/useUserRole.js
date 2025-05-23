@@ -17,7 +17,7 @@ function useUserRole() {
 
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       setLoading(true);
-      
+
       if (!user) {
         // User is not logged in
         setUserRole(null);
@@ -28,28 +28,26 @@ function useUserRole() {
       try {
         // First check users collection
         const userDoc = await getDoc(doc(db, 'users', user.uid));
-        
+
         if (userDoc.exists()) {
           setUserRole('user');
           setLoading(false);
           return;
         }
-        
+
         // Then check serviceProviders collection
         const providerDoc = await getDoc(doc(db, 'serviceProviders', user.uid));
-        
+
         if (providerDoc.exists()) {
           setUserRole('provider');
           setLoading(false);
           return;
         }
-        
+
         // If we get here, the user exists in Firebase Auth but not in Firestore
-        console.warn('User exists in Firebase Auth but not in Firestore:', user.uid);
         setUserRole(null);
         setError('User data not found');
       } catch (err) {
-        console.error('Error fetching user role:', err);
         setError(err.message);
       } finally {
         setLoading(false);

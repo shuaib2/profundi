@@ -74,7 +74,6 @@ const SubscriptionRoute = ({ children }) => {
         setHasSubscription(isSubscribed);
         setLoading(false);
       } catch (error) {
-        console.error('Error checking subscription:', error);
         setLoading(false);
       }
     };

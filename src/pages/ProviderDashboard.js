@@ -349,13 +349,11 @@ function ProviderDashboard() {
           }
         );
       } catch (notifyError) {
-        console.error('Failed to send notification:', notifyError);
         // Continue even if notification fails
       }
 
       setError(null);
     } catch (err) {
-      console.error('Error declining booking with reason:', err);
       setError('Failed to decline booking: ' + err.message);
     }
   };

@@ -240,7 +240,6 @@ function AdminDashboard() {
       // Show success message
       alert(`Provider ${provider.fullName} has been rejected.`);
     } catch (err) {
-      console.error('Error rejecting provider:', err);
       setError('Failed to reject provider: ' + err.message);
       alert('Failed to reject provider: ' + err.message);
     }
