@@ -247,12 +247,215 @@ Use the included admin creation script to easily set up admin accounts:
 
 ---
 
-## 💳 **Revenue Model**
+## 💳 **Revenue Model & Payment Integration**
 
 ### **Current Implementation**
 - **Subscription Model:** R35/month for customers to book services
 - **Freemium Access:** Users can browse providers without subscription
 - **Provider Registration:** Free for service providers
+
+### **⚠️ Payment Integration Required**
+
+**This platform includes a complete booking and subscription system with simulated payments for demonstration purposes.**
+
+#### **Before Production Launch:**
+- **Payment Gateway Integration** - Choose and integrate a real payment processor
+- **Webhook Setup** - Configure payment confirmation webhooks
+- **Testing** - Test all payment flows in sandbox environment
+- **Compliance** - Ensure PCI compliance for payment handling
+
+#### **Estimated Integration Time:** 2-4 weeks for experienced developer
+
+---
+
+## 💰 **Payment Integration Guide**
+
+### **Recommended Payment Providers for South Africa**
+
+#### **🇿🇦 Local Providers (Recommended)**
+- **[PayFast](https://www.payfast.co.za/)** - Leading South African payment gateway
+  - Easy integration with PHP/JavaScript
+  - Supports all major SA banks and cards
+  - Instant EFT and credit card processing
+  - Local support and ZAR native
+
+- **[PayGate](https://www.paygate.co.za/)** - Established SA payment processor
+  - Enterprise-grade security
+  - Multiple payment methods
+  - Good for high-volume transactions
+
+- **[Ozow](https://ozow.com/)** - Instant EFT specialist
+  - Real-time bank transfers
+  - Lower fees than card payments
+  - Growing popularity in SA market
+
+#### **🌍 International Providers**
+- **[Stripe](https://stripe.com/)** - Global platform with ZAR support
+  - Excellent developer experience
+  - Comprehensive documentation
+  - Advanced features and analytics
+
+### **Integration Points**
+
+#### **1. Subscription Payments** (`src/pages/SubscriptionPage.js`)
+
+**Current Simulated Code:**
+```javascript
+// Lines 74-80 - Replace this simulated payment:
+await new Promise(resolve => setTimeout(resolve, 2000));
+const paymentData = {
+  paymentMethod: 'credit_card',
+  paymentId: 'sim_' + Math.random().toString(36).substring(2, 15)
+};
+```
+
+**Real Integration Example (PayFast):**
+```javascript
+// Install: npm install payfast-nodejs
+import PayFast from 'payfast-nodejs';
+
+const payfast = new PayFast({
+  merchantId: process.env.PAYFAST_MERCHANT_ID,
+  merchantKey: process.env.PAYFAST_MERCHANT_KEY,
+  sandbox: process.env.NODE_ENV !== 'production'
+});
+
+const paymentData = await payfast.createPayment({
+  amount: 35.00,
+  item_name: 'Monthly Subscription',
+  return_url: `${window.location.origin}/subscription-success`,
+  cancel_url: `${window.location.origin}/subscription-cancel`,
+  notify_url: `${window.location.origin}/api/payfast-webhook`
+});
+```
+
+#### **2. Booking Payments** (`src/pages/PaymentPage.js`)
+
+**Current Simulated Code:**
+```javascript
+// Lines 80-91 - Replace this simulated payment:
+await new Promise(resolve => setTimeout(resolve, 2000));
+paymentId: 'sim_' + Math.random().toString(36).substring(2, 15)
+```
+
+**Real Integration Example:**
+```javascript
+const bookingPayment = await payfast.createPayment({
+  amount: 35.00,
+  item_name: `Booking Fee - ${provider.firstName} ${provider.lastName}`,
+  custom_str1: bookingId, // Pass booking ID for webhook processing
+  return_url: `${window.location.origin}/booking-confirmation/${bookingId}`,
+  cancel_url: `${window.location.origin}/payment/${bookingId}`,
+  notify_url: `${window.location.origin}/api/booking-webhook`
+});
+```
+
+#### **3. Required Environment Variables**
+
+Add to your `.env` file:
+```env
+# Payment Provider Configuration
+PAYFAST_MERCHANT_ID=your_merchant_id
+PAYFAST_MERCHANT_KEY=your_merchant_key
+PAYFAST_PASSPHRASE=your_passphrase
+
+# Or for Stripe:
+STRIPE_PUBLISHABLE_KEY=pk_test_...
+STRIPE_SECRET_KEY=sk_test_...
+```
+
+#### **4. Webhook Implementation**
+
+Create webhook endpoints to handle payment confirmations:
+
+**For Subscriptions** (`/api/payfast-webhook`):
+```javascript
+// Verify payment and update subscription status
+const { renewSubscription } = require('./src/models/subscriptionModel');
+
+app.post('/api/payfast-webhook', async (req, res) => {
+  // Verify PayFast signature
+  if (payfast.validateSignature(req.body)) {
+    const { payment_status, custom_str1: userId } = req.body;
+
+    if (payment_status === 'COMPLETE') {
+      await renewSubscription(userId, {
+        paymentMethod: 'payfast',
+        paymentId: req.body.pf_payment_id
+      });
+    }
+  }
+  res.status(200).send('OK');
+});
+```
+
+**For Bookings** (`/api/booking-webhook`):
+```javascript
+// Update booking status after payment
+app.post('/api/booking-webhook', async (req, res) => {
+  if (payfast.validateSignature(req.body)) {
+    const { payment_status, custom_str1: bookingId } = req.body;
+
+    if (payment_status === 'COMPLETE') {
+      // Update booking in Firestore
+      await updateDoc(doc(db, 'bookings', bookingId), {
+        status: 'confirmed',
+        paymentStatus: 'completed',
+        paymentId: req.body.pf_payment_id
+      });
+    }
+  }
+  res.status(200).send('OK');
+});
+```
+
+### **Implementation Checklist**
+
+#### **Phase 1: Setup (Week 1)**
+- [ ] Choose payment provider and create merchant account
+- [ ] Install payment provider SDK
+- [ ] Set up sandbox/test environment
+- [ ] Configure environment variables
+
+#### **Phase 2: Integration (Week 2-3)**
+- [ ] Replace simulated subscription payments
+- [ ] Replace simulated booking payments
+- [ ] Implement webhook endpoints
+- [ ] Add payment status handling
+- [ ] Update UI for real payment flows
+
+#### **Phase 3: Testing (Week 4)**
+- [ ] Test subscription payments in sandbox
+- [ ] Test booking payments in sandbox
+- [ ] Test webhook processing
+- [ ] Test failed payment scenarios
+- [ ] Verify Firestore updates
+
+#### **Phase 4: Production**
+- [ ] Switch to production payment credentials
+- [ ] Deploy webhook endpoints
+- [ ] Monitor payment processing
+- [ ] Set up payment failure notifications
+
+### **Security Considerations**
+
+- **PCI Compliance:** Use payment provider's hosted checkout pages
+- **Webhook Security:** Always verify payment provider signatures
+- **Environment Variables:** Never commit payment credentials to Git
+- **HTTPS Required:** All payment pages must use SSL certificates
+- **Data Protection:** Store minimal payment information in your database
+
+### **Cost Considerations**
+
+#### **PayFast Fees (South Africa)**
+- **Credit Cards:** 2.9% + R2.00 per transaction
+- **Instant EFT:** 1.45% (min R2.00, max R10.00)
+- **No monthly fees** for standard accounts
+
+#### **Revenue Impact**
+- **Subscription (R35):** ~R1.00 fee = R34.00 net revenue
+- **Booking Fee (R35):** ~R1.00 fee = R34.00 net revenue
+- **Monthly Revenue (100 users):** R3,400 net income
 
 ### **Expansion Opportunities**
 - **Commission Fees:** Take percentage of booking value
