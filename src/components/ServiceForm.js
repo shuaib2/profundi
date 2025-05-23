@@ -149,9 +149,9 @@ function ServiceForm({ serviceId, providerId, onSave, onCancel }) {
                 );
                 localStorage.setItem(`services_${providerId}`, JSON.stringify(updatedServices));
                 savedServiceId = serviceId;
-                console.log('Updated service in localStorage');
+
               } catch (parseError) {
-                console.error('Error parsing localStorage data:', parseError);
+                // Handle parsing error silently
               }
             }
           } else {
@@ -170,14 +170,13 @@ function ServiceForm({ serviceId, providerId, onSave, onCancel }) {
                 const updatedServices = [...parsedData, newService];
                 localStorage.setItem(`services_${providerId}`, JSON.stringify(updatedServices));
                 savedServiceId = newId;
-                console.log('Added new service to localStorage');
+
               } catch (parseError) {
-                console.error('Error parsing localStorage data:', parseError);
+                // Handle parsing error silently
               }
             } else {
               localStorage.setItem(`services_${providerId}`, JSON.stringify([newService]));
               savedServiceId = newId;
-              console.log('Created first service in localStorage');
             }
           }
 

@@ -241,6 +241,13 @@ function BookingDetailModal({ booking, onClose, onStatusUpdate }) {
             </div>
           )}
 
+          {booking.status === 'cancelled' && booking.cancellationReason && (
+            <div className="booking-section">
+              <h3>Cancellation Reason</h3>
+              <p className="cancellation-reason">{booking.cancellationReason}</p>
+            </div>
+          )}
+
           {booking.cancellationRequested && (
             <div className="booking-actions">
               <h3>Cancellation Request</h3>

@@ -85,9 +85,8 @@ function AdminDashboard() {
         recentBookings: recentBookingsList.length
       });
 
-      console.log('Dashboard data fetched successfully');
+
     } catch (err) {
-      console.error('Error fetching dashboard data:', err);
       setError('Failed to load dashboard data: ' + err.message);
     } finally {
       setLoading(false);
@@ -115,7 +114,6 @@ function AdminDashboard() {
     }
 
     if (isAdminUser) {
-      console.log('Admin user detected:', user.email);
       setIsAdmin(true);
       fetchDashboardData();
     } else {
@@ -236,7 +234,6 @@ function AdminDashboard() {
           {}
         );
       } catch (notifyError) {
-        console.error('Failed to send rejection notification:', notifyError);
         // Continue even if notification fails
       }
 
@@ -422,7 +419,6 @@ function AdminDashboard() {
           }
         );
       } catch (notifyError) {
-        console.error('Failed to send notifications:', notifyError);
         // Continue with cancellation rejection even if notifications fail
       }
 
@@ -451,7 +447,6 @@ function AdminDashboard() {
         )
       );
     } catch (err) {
-      console.error('Error rejecting cancellation:', err);
       setError('Failed to reject cancellation');
     }
   };

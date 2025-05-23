@@ -78,6 +78,9 @@ function UserBookings({ userId }) {
               <p><strong>Location:</strong> {booking.location}</p>
               <p><strong>Description:</strong> {booking.description}</p>
               <p><strong>Status:</strong> <span className={`status-${booking.status}`}>{booking.status}</span></p>
+              {booking.status === 'cancelled' && booking.cancellationReason && (
+                <p className="cancellation-reason"><strong>Cancellation Reason:</strong> {booking.cancellationReason}</p>
+              )}
             </div>
           ))
         ) : (

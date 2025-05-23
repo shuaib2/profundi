@@ -206,30 +206,75 @@
 
 .dashboard-tabs {
   display: flex;
-  border-bottom: 1px solid #e2e8f0;
-  margin-bottom: 2rem;
+  flex-wrap: nowrap;
   overflow-x: auto;
-  scrollbar-width: none; /* Firefox */
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #e0e0e0;
+  scrollbar-width: thin;
+  scrollbar-color: #bdbdbd #f5f5f5;
+  position: relative;
+  background: #fff;
 }
 
 .dashboard-tabs::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Edge */
+  height: 6px;
+  background: #f5f5f5;
+}
+.dashboard-tabs::-webkit-scrollbar-thumb {
+  background: #bdbdbd;
+  border-radius: 3px;
+}
+
+.dashboard-tabs-fade {
+  position: relative;
+}
+
+.dashboard-tabs-fade::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 40px;
+  height: 100%;
+  pointer-events: none;
+  background: linear-gradient(to left, #fff 80%, rgba(255,255,255,0));
+  z-index: 2;
+  display: block;
+}
+
+@media (max-width: 600px) {
+  .dashboard-tabs {
+    gap: 0.2rem;
+    padding-bottom: 0.2rem;
+    border-bottom: 1px solid #e0e0e0;
+    margin-bottom: 1rem;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tab-button {
+    min-width: 90px;
+    font-size: 0.98rem;
+    padding: 0.5rem 0.7rem;
+  }
+  .dashboard-tabs-fade::after {
+    width: 30px;
+  }
 }
 
 .tab-button {
-  padding: 1rem 1.5rem;
-  background: none;
+  flex: 0 0 auto;
+  min-width: 110px;
+  padding: 0.6rem 1.1rem;
   border: none;
-  font-size: 1rem;
-  font-weight: 500;
-  color: var(--light-text);
+  background: #f7f7f7;
+  color: #333;
+  font-weight: 600;
+  border-radius: 6px 6px 0 0;
   cursor: pointer;
-  transition: var(--transition);
-  position: relative;
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  transition: background 0.2s, color 0.2s;
+  margin-right: 0.2rem;
+  outline: none;
 }
 
 .tab-button:hover {
@@ -752,4 +797,94 @@
   .stat-card .stat-content .stat-value {
     font-size: 0.875rem;
   }
+}
+
+/* Accept Booking Modal Styles */
+.accept-confirm-modal {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 32px rgba(0,0,0,0.18);
+  padding: 2rem 2.5rem;
+  max-width: 420px;
+  margin: auto;
+  position: relative;
+  z-index: 1001;
+  color: #222;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.accept-confirm-modal h2 {
+  margin-top: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.accept-confirm-modal p {
+  margin: 1.2rem 0 2rem 0;
+  font-size: 1.05rem;
+  color: #444;
+}
+
+.accept-confirm-modal .modal-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+}
+
+.accept-confirm-modal .action-button {
+  padding: 0.5rem 1.2rem;
+  border-radius: 6px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+/* Solid background for modals */
+.modal.solid-bg,
+.reason-modal {
+  background: #fff !important;
+  border-radius: 12px;
+  box-shadow: 0 4px 32px rgba(0,0,0,0.18);
+  padding: 32px 24px;
+  max-width: 420px;
+  margin: auto;
+  color: #222;
+  font-size: 1.08rem;
+}
+
+/* Overlay for modal */
+.modal-overlay {
+  background: rgba(0,0,0,0.45) !important;
+  z-index: 1000;
+}
+
+/* Reason textarea styling */
+.reason-textarea {
+  background: #f7f7f7;
+  border: 1.5px solid #d1d5db;
+  border-radius: 8px;
+  color: #222;
+  font-size: 1rem;
+  padding: 12px;
+  margin-top: 10px;
+  margin-bottom: 10px;
+  width: 100%;
+  resize: vertical;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  transition: border 0.2s;
+}
+.reason-textarea:focus {
+  border: 1.5px solid #007bff;
+  outline: none;
+  background: #fff;
 }

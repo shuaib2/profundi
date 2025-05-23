@@ -230,12 +230,9 @@ function AvailabilitySettings() {
         setAvailability(availabilityToSave);
         setSuccess('Your availability settings have been saved successfully!');
       } catch (firebaseError) {
-        console.error('Error saving availability:', firebaseError);
-
         if (firebaseError.code === 'permission-denied') {
           // Handle permission error gracefully
           setError('Permission denied. The Firebase security rules need to be updated. Please contact the administrator.');
-          console.warn('Firebase security rules need to be updated to allow access to providerAvailability collection.');
 
           // For development purposes, we'll simulate success
           setSuccess('Your availability settings have been saved locally (Firebase rules need updating).');

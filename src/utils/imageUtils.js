@@ -3,8 +3,15 @@
  * This centralizes the logic for determining image URLs, making it easier to update for production
  */
 
-// Base URL for development environment
-const DEV_BASE_URL = 'http://192.168.0.247/TT/projectconnect';
+/**
+ * Get the base URL for the current environment
+ * @returns {string} - The base URL
+ */
+const getBaseUrl = () => {
+  // Use the current domain for both development and production
+  // This automatically works with localhost, IP addresses, and production domains
+  return window.location.origin;
+};
 
 /**
  * Get the correct URL for an image path
@@ -23,26 +30,17 @@ export const getImageUrl = (imagePath, defaultImage = '/images/default-avatar.pn
     return imagePath;
   }
 
-  // For development environment
-  if (process.env.NODE_ENV === 'development') {
-    // Handle the case where the path might have a double slash
-    // First, ensure the base URL doesn't end with a slash
-    const baseUrl = DEV_BASE_URL.endsWith('/') ? DEV_BASE_URL.slice(0, -1) : DEV_BASE_URL;
+  // Get the current base URL (works for both development and production)
+  const baseUrl = getBaseUrl();
 
-    // Then ensure the image path doesn't start with a slash
-    const cleanPath = imagePath.startsWith('/') ? imagePath.substring(1) : imagePath;
+  // Handle the case where the path might have a double slash
+  // First, ensure the base URL doesn't end with a slash
+  const cleanBaseUrl = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;
 
-    return `${baseUrl}/${cleanPath}`;
-  }
+  // Then ensure the image path doesn't start with a slash
+  const cleanPath = imagePath.startsWith('/') ? imagePath.substring(1) : imagePath;
 
-  // For production environment
-  // If it's a relative path starting with a slash, it's a local path
-  if (imagePath.startsWith('/')) {
-    return imagePath;
-  }
-
-  // Otherwise, it's a path that needs to be resolved relative to the public folder
-  return `/${imagePath}`;
+  return `${cleanBaseUrl}/${cleanPath}`;
 }
 
 /**
@@ -50,13 +48,11 @@ export const getImageUrl = (imagePath, defaultImage = '/images/default-avatar.pn
  * @returns {string} - The URL for the upload endpoint
  */
 export const getUploadEndpoint = () => {
-  // Use the appropriate URL based on environment
-  if (process.env.NODE_ENV === 'development') {
-    // Ensure the base URL doesn't end with a slash
-    const baseUrl = DEV_BASE_URL.endsWith('/') ? DEV_BASE_URL.slice(0, -1) : DEV_BASE_URL;
-    return `${baseUrl}/upload.php`;
-  }
+  // Get the current base URL (works for both development and production)
+  const baseUrl = getBaseUrl();
 
-  // In production, use a relative URL that works with the same domain
-  return '/upload.php';
+  // Ensure the base URL doesn't end with a slash
+  const cleanBaseUrl = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;
+
+  return `${cleanBaseUrl}/upload.php`;
 }

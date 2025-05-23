@@ -18,16 +18,16 @@ export const initializeReliabilityScore = async (providerId) => {
   try {
     const db = getFirestore();
     const providerRef = doc(db, 'serviceProviders', providerId);
-    
+
     // Get current provider data
     const providerDoc = await getDoc(providerRef);
-    
+
     if (!providerDoc.exists()) {
       throw new Error('Provider not found');
     }
-    
+
     const providerData = providerDoc.data();
-    
+
     // Only initialize if not already set
     if (providerData.reliabilityScore === undefined) {
       await updateDoc(providerRef, {
@@ -54,13 +54,13 @@ export const getReliabilityData = async (providerId) => {
     const db = getFirestore();
     const providerRef = doc(db, 'serviceProviders', providerId);
     const providerDoc = await getDoc(providerRef);
-    
+
     if (!providerDoc.exists()) {
       throw new Error('Provider not found');
     }
-    
+
     const providerData = providerDoc.data();
-    
+
     // If reliability score doesn't exist yet, initialize it
     if (providerData.reliabilityScore === undefined) {
       await initializeReliabilityScore(providerId);
@@ -72,7 +72,7 @@ export const getReliabilityData = async (providerId) => {
         bookingEnabled: true
       };
     }
-    
+
     return {
       reliabilityScore: providerData.reliabilityScore,
       cancellationCount: providerData.cancellationCount || 0,
@@ -97,28 +97,28 @@ export const updateCancellationAttempts = async (bookingId, providerId) => {
     const db = getFirestore();
     const bookingRef = doc(db, 'bookings', bookingId);
     const bookingDoc = await getDoc(bookingRef);
-    
+
     if (!bookingDoc.exists()) {
       throw new Error('Booking not found');
     }
-    
+
     const bookingData = bookingDoc.data();
-    
+
     // Verify the booking belongs to the provider
     if (bookingData.providerId !== providerId) {
       throw new Error('Provider is not authorized to cancel this booking');
     }
-    
+
     // Get current cancellation attempts or initialize to 0
     const currentAttempts = bookingData.cancellationAttempts || 0;
     const newAttempts = currentAttempts + 1;
-    
+
     // Update the booking with new attempt count and timestamp
     await updateDoc(bookingRef, {
       cancellationAttempts: newAttempts,
       lastCancellationAttemptDate: new Date().toISOString()
     });
-    
+
     return {
       ...bookingData,
       cancellationAttempts: newAttempts,
@@ -139,20 +139,20 @@ export const applyThirdStrikePenalty = async (providerId) => {
   try {
     const db = getFirestore();
     const providerRef = doc(db, 'serviceProviders', providerId);
-    
+
     // Get current reliability data
     const reliabilityData = await getReliabilityData(providerId);
-    
+
     // Calculate new reliability score
     const newScore = Math.max(
       reliabilityData.reliabilityScore - THIRD_CANCELLATION_PENALTY,
       MIN_RELIABILITY_SCORE
     );
-    
+
     // Calculate penalty end date (7 days from now)
     const penaltyEndDate = new Date();
     penaltyEndDate.setDate(penaltyEndDate.getDate() + PENALTY_DURATION_DAYS);
-    
+
     // Update provider with penalty
     await updateDoc(providerRef, {
       reliabilityScore: newScore,
@@ -162,7 +162,7 @@ export const applyThirdStrikePenalty = async (providerId) => {
       penaltyEndDate: penaltyEndDate.toISOString(),
       bookingEnabled: false
     });
-    
+
     return {
       reliabilityScore: newScore,
       cancellationCount: reliabilityData.cancellationCount + 1,
@@ -186,21 +186,21 @@ export const applySecondCancellationPenalty = async (providerId) => {
   try {
     const db = getFirestore();
     const providerRef = doc(db, 'serviceProviders', providerId);
-    
+
     // Get current reliability data
     const reliabilityData = await getReliabilityData(providerId);
-    
+
     // Calculate new reliability score
     const newScore = Math.max(
       reliabilityData.reliabilityScore - SECOND_CANCELLATION_PENALTY,
       MIN_RELIABILITY_SCORE
     );
-    
+
     // Update provider with penalty
     await updateDoc(providerRef, {
       reliabilityScore: newScore
     });
-    
+
     return {
       ...reliabilityData,
       reliabilityScore: newScore
@@ -220,10 +220,10 @@ export const increaseReliabilityScore = async (providerId) => {
   try {
     const db = getFirestore();
     const providerRef = doc(db, 'serviceProviders', providerId);
-    
+
     // Get current reliability data
     const reliabilityData = await getReliabilityData(providerId);
-    
+
     // Only increase if below maximum
     if (reliabilityData.reliabilityScore < MAX_RELIABILITY_SCORE) {
       // Calculate new reliability score
@@ -231,18 +231,18 @@ export const increaseReliabilityScore = async (providerId) => {
         reliabilityData.reliabilityScore + SUCCESSFUL_BOOKING_BONUS,
         MAX_RELIABILITY_SCORE
       );
-      
+
       // Update provider with new score
       await updateDoc(providerRef, {
         reliabilityScore: newScore
       });
-      
+
       return {
         ...reliabilityData,
         reliabilityScore: newScore
       };
     }
-    
+
     return reliabilityData;
   } catch (error) {
     console.error('Error increasing reliability score:', error);
@@ -258,33 +258,32 @@ export const increaseReliabilityScore = async (providerId) => {
 export const isProviderInPenaltyPeriod = async (providerId) => {
   try {
     const reliabilityData = await getReliabilityData(providerId);
-    
+
     // If booking is explicitly disabled
     if (reliabilityData.bookingEnabled === false) {
       // Check if penalty period has ended
       if (reliabilityData.penaltyEndDate) {
         const penaltyEndDate = new Date(reliabilityData.penaltyEndDate);
         const now = new Date();
-        
+
         // If penalty period has ended, update provider status
         if (now > penaltyEndDate) {
           const db = getFirestore();
           const providerRef = doc(db, 'serviceProviders', providerId);
-          
+
           await updateDoc(providerRef, {
             bookingEnabled: true
           });
-          
+
           return false;
         }
-        
+
         return true;
       }
     }
-    
+
     return false;
   } catch (error) {
-    console.error('Error checking penalty period:', error);
     throw error;
   }
 };

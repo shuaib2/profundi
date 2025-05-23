@@ -39,7 +39,6 @@ function LoginPage() {
       await signInWithEmailAndPassword(auth, formData.email, formData.password);
       navigate('/');
     } catch (error) {
-      console.error('Login error:', error);
       setError('Invalid email or password.');
     } finally {
       setLoading(false);

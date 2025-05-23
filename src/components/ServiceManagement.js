@@ -82,7 +82,7 @@ function ServiceManagement() {
 
               setServices(sampleServices);
               localStorage.setItem(`services_${user.uid}`, JSON.stringify(sampleServices));
-              console.log('Created sample services for development');
+
             }
           } else {
             setError('Failed to load your services');
@@ -124,11 +124,7 @@ function ServiceManagement() {
         await deleteDoc(doc(db, 'services', serviceId));
         setServices(prev => prev.filter(service => service.id !== serviceId));
       } catch (firebaseError) {
-        console.error('Error deleting service:', firebaseError);
-
         if (firebaseError.code === 'permission-denied') {
-          console.warn('Firebase security rules need to be updated to allow deleting services.');
-
           // For development purposes, simulate deletion in localStorage
           const localData = localStorage.getItem(`services_${user.uid}`);
           if (localData) {
@@ -139,9 +135,8 @@ function ServiceManagement() {
 
               // Update UI
               setServices(prev => prev.filter(service => service.id !== serviceId));
-              console.log('Deleted service from localStorage');
             } catch (parseError) {
-              console.error('Error parsing localStorage data:', parseError);
+              // Handle parsing error silently
             }
           }
         } else {

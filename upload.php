@@ -1,5 +1,24 @@
 <?php
-header("Access-Control-Allow-Origin: http://localhost:3000");
+// Get the origin of the request
+$origin = isset($_SERVER['HTTP_ORIGIN']) ? $_SERVER['HTTP_ORIGIN'] : '';
+
+// List of allowed origins (add your production domain here)
+$allowedOrigins = [
+    'http://localhost:3000',
+    'http://localhost:3001',
+    'https://yourdomain.com',  // Replace with your actual production domain
+    'https://www.yourdomain.com'  // Replace with your actual production domain
+    // Add more domains as needed
+];
+
+// Check if the origin is allowed
+if (in_array($origin, $allowedOrigins)) {
+    header("Access-Control-Allow-Origin: $origin");
+} else {
+    // For same-origin requests (when frontend and backend are on same domain)
+    header("Access-Control-Allow-Origin: *");
+}
+
 header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
 header("Access-Control-Allow-Credentials: true");

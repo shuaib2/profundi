@@ -81,14 +81,8 @@ export const NotificationProvider = ({ children }) => {
         setLoading(false);
       },
       (err) => {
-        console.error('Error fetching notifications:', err);
-
-        // If it's a permission error, log a more helpful message
+        // If it's a permission error, set empty notifications to prevent breaking the UI
         if (err.code === 'permission-denied') {
-          console.warn('Permission denied when fetching notifications. Please check Firestore security rules.');
-          console.warn('You may need to deploy updated security rules that allow notification access.');
-
-          // Set empty notifications to prevent breaking the UI
           setNotifications([]);
           setUnreadCount(0);
         } else {

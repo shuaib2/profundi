@@ -618,6 +618,12 @@ function BookingsPage() {
                     )}
                   </div>
                 )}
+
+                {expandedBookingId === booking.id && booking.status === 'cancelled' && booking.cancellationReason && (
+                  <div className="booking-cancellation-reason">
+                    <strong>Cancellation Reason:</strong> {booking.cancellationReason}
+                  </div>
+                )}
               </div>
             ))}
           </div>

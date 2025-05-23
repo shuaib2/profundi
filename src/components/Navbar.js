@@ -23,14 +23,9 @@ function Navbar() {
   // Get subscription status
   const { isSubscribed, loading: subscriptionLoading } = useSubscription();
 
-  console.log('User role from Firestore:', userRole);
-
   // Check if user is a service provider
   // Default to false if userRole is null or undefined
   const isServiceProvider = userRole === 'provider';
-
-  console.log('Is service provider:', isServiceProvider);
-  console.log('Is admin:', isAdmin);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -56,7 +51,7 @@ function Navbar() {
       // Navigate to home page
       navigate('/');
     } catch (error) {
-      console.error('Error signing out:', error);
+      // Handle sign out error silently
     }
   };
 

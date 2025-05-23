@@ -9,6 +9,7 @@ import AvailabilitySettings from '../components/AvailabilitySettings';
 import SpecialDatesCalendar from '../components/SpecialDatesCalendar';
 import ServiceManagement from '../components/ServiceManagement';
 import CancellationWarningModal from '../components/CancellationWarningModal';
+import Modal from 'react-modal';
 import './ProviderDashboard.css';
 
 function ProviderDashboard() {
@@ -46,6 +47,15 @@ function ProviderDashboard() {
   const [showWarningModal, setShowWarningModal] = useState(false);
   const [warningMessage, setWarningMessage] = useState('');
   const [onConfirmAction, setOnConfirmAction] = useState(null);
+
+  // New state for accept booking confirmation modal
+  const [showAcceptModal, setShowAcceptModal] = useState(false);
+  const [pendingAcceptBookingId, setPendingAcceptBookingId] = useState(null);
+
+  // State for 3rd cancellation reason modal
+  const [showReasonModal, setShowReasonModal] = useState(false);
+  const [reasonInput, setReasonInput] = useState('');
+  const [pendingCancelBookingId, setPendingCancelBookingId] = useState(null);
 
   useEffect(() => {
     const auth = getAuth();
@@ -164,15 +174,20 @@ function ProviderDashboard() {
   }, []);
 
   const handleAcceptBooking = async (bookingId) => {
+    setPendingAcceptBookingId(bookingId);
+    setShowAcceptModal(true);
+  };
+
+  const confirmAcceptBooking = async () => {
+    if (!pendingAcceptBookingId) return;
     try {
       const db = getFirestore();
-      await updateDoc(doc(db, 'bookings', bookingId), {
+      await updateDoc(doc(db, 'bookings', pendingAcceptBookingId), {
         status: 'confirmed',
         updatedAt: new Date().toISOString()
       });
-
       // Add notification for the customer only
-      const booking = bookings.find(b => b.id === bookingId);
+      const booking = bookings.find(b => b.id === pendingAcceptBookingId);
       if (booking) {
         try {
           await notifyUser(
@@ -180,19 +195,21 @@ function ProviderDashboard() {
             `${booking.providerName} has accepted your booking for ${booking.date} at ${booking.time}.`,
             'booking_accepted',
             {
-              bookingId: bookingId,
+              bookingId: pendingAcceptBookingId,
               date: booking.date,
               time: booking.time
             }
           );
         } catch (notifyError) {
           console.error('Failed to send notification:', notifyError);
-          // Continue even if notification fails
         }
       }
     } catch (err) {
       console.error('Error accepting booking:', err);
       setError('Failed to accept booking');
+    } finally {
+      setShowAcceptModal(false);
+      setPendingAcceptBookingId(null);
     }
   };
 
@@ -267,10 +284,11 @@ function ProviderDashboard() {
 
         // Show warning for third attempt
         if (attempts === 2) {
-          setWarningMessage('WARNING: This is your third cancellation request for this booking. This will automatically cancel the booking, reduce your reliability score, and prevent you from receiving bookings for 1 week. Do you want to proceed?');
+          setWarningMessage('WARNING: This is your third cancellation request for this booking. This will automatically cancel the booking, reduce your reliability score, and prevent you from receiving bookings for 1 week. Please provide a reason for this cancellation.');
           setOnConfirmAction(() => async () => {
             setShowWarningModal(false);
-            await requestCancellation(bookingId, user.uid);
+            setPendingCancelBookingId(bookingId);
+            setShowReasonModal(true);
           });
           setShowWarningModal(true);
           return;
@@ -553,6 +571,24 @@ function ProviderDashboard() {
     });
   };
 
+  const handleSubmitReason = async () => {
+    if (!pendingCancelBookingId || !reasonInput.trim()) {
+      setError('Please provide a reason for cancellation.');
+      return;
+    }
+    try {
+      const auth = getAuth();
+      const user = auth.currentUser;
+      await requestCancellation(pendingCancelBookingId, user.uid, reasonInput.trim());
+      setShowReasonModal(false);
+      setPendingCancelBookingId(null);
+      setReasonInput('');
+      setError(null);
+    } catch (err) {
+      setError('Failed to process cancellation: ' + err.message);
+    }
+  };
+
   if (loading) {
     return <div className="provider-dashboard loading">Loading your dashboard...</div>;
   }
@@ -650,61 +686,63 @@ function ProviderDashboard() {
       )}
 
       {/* Rest of the dashboard content */}
-      <div className="dashboard-tabs">
-        <button
-          className={`tab-button ${activeTab === 'dashboard' ? 'active' : ''}`}
-          onClick={() => setActiveTab('dashboard')}
-        >
-          <FaChartLine /> Dashboard
-        </button>
-        <button
-          className={`tab-button ${activeTab === 'pending_confirmation' ? 'active' : ''}`}
-          onClick={() => setActiveTab('pending_confirmation')}
-        >
-          New Requests
-          {bookings.filter(b => b.status === 'pending_confirmation').length > 0 && (
-            <span className="tab-badge">{bookings.filter(b => b.status === 'pending_confirmation').length}</span>
-          )}
-        </button>
-        <button
-          className={`tab-button ${activeTab === 'confirmed' ? 'active' : ''}`}
-          onClick={() => setActiveTab('confirmed')}
-        >
-          Confirmed
-          {stats.confirmedBookings > 0 && (
-            <span className="tab-badge">{stats.confirmedBookings}</span>
-          )}
-        </button>
-        <button
-          className={`tab-button ${activeTab === 'completed' ? 'active' : ''}`}
-          onClick={() => setActiveTab('completed')}
-        >
-          Completed
-        </button>
-        <button
-          className={`tab-button ${activeTab === 'cancelled' ? 'active' : ''}`}
-          onClick={() => setActiveTab('cancelled')}
-        >
-          Cancelled
-        </button>
-        <button
-          className={`tab-button ${activeTab === 'declined' ? 'active' : ''}`}
-          onClick={() => setActiveTab('declined')}
-        >
-          Declined
-        </button>
-        <button
-          className={`tab-button ${activeTab === 'availability' ? 'active' : ''}`}
-          onClick={() => setActiveTab('availability')}
-        >
-          <FaClock /> Availability
-        </button>
-        <button
-          className={`tab-button ${activeTab === 'services' ? 'active' : ''}`}
-          onClick={() => setActiveTab('services')}
-        >
-          <FaToolbox /> Services
-        </button>
+      <div className="dashboard-tabs-fade">
+        <div className="dashboard-tabs">
+          <button
+            className={`tab-button ${activeTab === 'dashboard' ? 'active' : ''}`}
+            onClick={() => setActiveTab('dashboard')}
+          >
+            <FaChartLine /> Dashboard
+          </button>
+          <button
+            className={`tab-button ${activeTab === 'pending_confirmation' ? 'active' : ''}`}
+            onClick={() => setActiveTab('pending_confirmation')}
+          >
+            New Requests
+            {bookings.filter(b => b.status === 'pending_confirmation').length > 0 && (
+              <span className="tab-badge">{bookings.filter(b => b.status === 'pending_confirmation').length}</span>
+            )}
+          </button>
+          <button
+            className={`tab-button ${activeTab === 'confirmed' ? 'active' : ''}`}
+            onClick={() => setActiveTab('confirmed')}
+          >
+            Confirmed
+            {stats.confirmedBookings > 0 && (
+              <span className="tab-badge">{stats.confirmedBookings}</span>
+            )}
+          </button>
+          <button
+            className={`tab-button ${activeTab === 'completed' ? 'active' : ''}`}
+            onClick={() => setActiveTab('completed')}
+          >
+            Completed
+          </button>
+          <button
+            className={`tab-button ${activeTab === 'cancelled' ? 'active' : ''}`}
+            onClick={() => setActiveTab('cancelled')}
+          >
+            Cancelled
+          </button>
+          <button
+            className={`tab-button ${activeTab === 'declined' ? 'active' : ''}`}
+            onClick={() => setActiveTab('declined')}
+          >
+            Declined
+          </button>
+          <button
+            className={`tab-button ${activeTab === 'availability' ? 'active' : ''}`}
+            onClick={() => setActiveTab('availability')}
+          >
+            <FaClock /> Availability
+          </button>
+          <button
+            className={`tab-button ${activeTab === 'services' ? 'active' : ''}`}
+            onClick={() => setActiveTab('services')}
+          >
+            <FaToolbox /> Services
+          </button>
+        </div>
       </div>
 
       {activeTab === 'dashboard' && (
@@ -885,6 +923,57 @@ function ProviderDashboard() {
           onClose={() => setShowWarningModal(false)}
           onConfirm={onConfirmAction}
         />
+      )}
+
+      <Modal
+        isOpen={showAcceptModal}
+        onRequestClose={() => setShowAcceptModal(false)}
+        className="accept-confirm-modal"
+        overlayClassName="modal-overlay"
+        ariaHideApp={false}
+      >
+        <h2>Confirm Before Accepting Booking</h2>
+        <p>
+          Before accepting this booking, please ensure you have personally contacted the user to confirm all details and expectations for the job. Clear communication helps prevent misunderstandings and ensures a smooth experience for both parties.
+        </p>
+        <div className="modal-actions">
+          <button className="action-button confirm" onClick={confirmAcceptBooking}>
+            Yes, I have contacted the user
+          </button>
+          <button className="action-button cancel" onClick={() => setShowAcceptModal(false)}>
+            Cancel
+          </button>
+        </div>
+      </Modal>
+
+      {/* Reason Modal for 3rd cancellation attempt */}
+      {showReasonModal && (
+        <Modal
+          isOpen={showReasonModal}
+          onRequestClose={() => setShowReasonModal(false)}
+          className="modal solid-bg reason-modal"
+          overlayClassName="modal-overlay"
+          ariaHideApp={false}
+        >
+          <h2>Provide Cancellation Reason</h2>
+          <p>This is your third and final cancellation request for this booking. Please provide a reason. This will be shown to the user.</p>
+          <textarea
+            value={reasonInput}
+            onChange={e => setReasonInput(e.target.value)}
+            placeholder="Enter your reason here..."
+            rows={4}
+            className="reason-textarea"
+            style={{ width: '100%' }}
+          />
+          <div style={{ marginTop: 16, display: 'flex', gap: 8 }}>
+            <button className="action-button confirm" onClick={handleSubmitReason}>
+              Submit Reason & Cancel Booking
+            </button>
+            <button className="action-button keep-booking" onClick={() => setShowReasonModal(false)}>
+              Cancel
+            </button>
+          </div>
+        </Modal>
       )}
     </div>
   );

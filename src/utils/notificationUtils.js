@@ -32,15 +32,6 @@ export const createNotification = async (notificationData) => {
 
     return notificationRef.id;
   } catch (error) {
-    // Log the error but don't throw it to prevent breaking the app flow
-    console.error('Error creating notification:', error);
-
-    // If it's a permission error, log a more helpful message
-    if (error.code === 'permission-denied') {
-      console.warn('Permission denied when creating notification. Please check Firestore security rules.');
-      console.warn('You may need to deploy updated security rules that allow notification creation.');
-    }
-
     // Return null instead of throwing to allow the app to continue
     return null;
   }
