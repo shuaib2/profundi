@@ -26,3 +26,7 @@ addAdminUserSimple.js
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# User uploads
+uploads/id-documents/*/
+uploads/profile-images/*/
